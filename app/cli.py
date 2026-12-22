@@ -5,16 +5,20 @@ import json
 import os
 import re
 import sys
+import types
 from collections import Counter
 from pathlib import Path
 
-from core.config import CONFIG_FILE, ConfigError, read_config, select_files
-from core.markdown import load_sections, parse_sections
-from core.pipeline import PipelineError, Runner, load
-from core.text import query_terms
+ROOT = Path(__file__).resolve().parent
+# 不管這個資料夾叫什麼名字（例如安裝成 skill 時），都能用 app 引用
+app = sys.modules['app'] = types.ModuleType('app')
+app.__path__ = [str(ROOT)]
+from app.core.config import CONFIG_FILE, ConfigError, read_config, select_files  # noqa: E402
+from app.core.markdown import load_sections, parse_sections  # noqa: E402
+from app.core.pipeline import PipelineError, Runner, feature  # noqa: E402
+from app.core.text import query_terms  # noqa: E402
 
 SNIPPET = 140
-PIPELINES = Path(__file__).resolve().parent / 'pipelines'
 
 
 class UsageError(Exception):
@@ -50,7 +54,8 @@ def search(args):
     targets = args.targets or ['.']
     check_targets(targets)
     sections = load_sections(dict.fromkeys(f for t in targets for f in select_files(t)))
-    ranking = Runner().run(load(PIPELINES / 'search.json'), {'queries': queries}, {'sections': sections})[:args.limit]
+    dag, nodes, weights = feature('Search')
+    ranking = Runner(nodes, weights).run(dag, {'queries': queries}, {'sections': sections})[:args.limit]
     by_id, terms = {s['id']: s for s in sections}, [t for q in queries for t in query_terms(q)]
     hits = []
     for hit in ranking:

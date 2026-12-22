@@ -7,7 +7,7 @@
 | 位置 | 內容 |
 | --- | --- |
 | [app/](app/README.md) | 可以直接使用的 skill 和指令列工具；只用 Python 標準函式庫 |
-| [experiments/](experiments/README.md) | 比較不同搜尋方法；結論在 [INSIGHT.md](experiments/INSIGHT.md)，紀錄在 [Experiment-log.md](experiments/Experiment-log.md) |
+| [experiments/](experiments/README.md) | 比較不同搜尋方法；搜尋的結論在 [INSIGHT.md](experiments/Pipeline/Search/INSIGHT.md)，紀錄在 [Experiment-log.md](experiments/Pipeline/Search/Experiment-log.md) |
 
 兩邊用同一支程式執行 DAG（`app/core/pipeline.py`）：實驗比較不同的 DAG，選定的那一份放進 app。
 

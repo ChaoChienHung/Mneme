@@ -1,5 +1,5 @@
 """用名次合併多個上游（Reciprocal Rank Fusion）。設定：k、depth、per_file。"""
-from core.ranking import rrf, trim
+from app.core.ranking import rrf, trim
 
 
 def run(request, inputs, params, context):

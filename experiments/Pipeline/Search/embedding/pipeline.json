@@ -1,0 +1,6 @@
+{
+  "nodes": {
+    "embedding": { "use": "Retrieval/E5/small" }
+  },
+  "output": "embedding"
+}

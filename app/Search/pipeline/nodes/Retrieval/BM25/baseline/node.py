@@ -2,8 +2,8 @@
 import math
 from collections import Counter
 
-from core.ranking import rrf, trim
-from core.text import query_terms, tokenize
+from app.core.ranking import rrf, trim
+from app.core.text import query_terms, tokenize
 
 K1, B = 1.5, 0.75
 TITLE_WEIGHT, HEADING_WEIGHT = 2, 3

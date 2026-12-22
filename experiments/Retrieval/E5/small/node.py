@@ -1,6 +1,6 @@
-"""語意搜尋。設定：model（experiments/models/ 裡的資料夾）、depth、per_file。
+"""用 multilingual-e5-small 做語意搜尋。設定：depth、per_file。
 
-目前只支援 multilingual-e5 系列（query:／passage: 前綴、平均池化）。需要 torch 和 transformers。
+query:／passage: 前綴和平均池化是 e5 系列專用的。需要 torch 和 transformers。
 """
 import hashlib
 import json
@@ -8,9 +8,9 @@ import json
 import torch
 from transformers import AutoModel, AutoTokenizer
 
-from core.pipeline import PipelineError
-from core.ranking import rrf, trim
+from app.core.ranking import rrf, trim
 
+MODEL = 'multilingual-e5-small'
 WINDOW, OVERLAP, HEAD = 510, 50, 120
 
 
@@ -45,11 +45,11 @@ class Encoder:
         return torch.stack(out)
 
 
-def prepare(model, context):
+def prepare(context):
     """載入模型並計算段落向量；向量存檔，段落或切法變了才重算。"""
-    sections, encoder = context['sections'], Encoder(context['models'] / model)
+    sections, encoder = context['sections'], Encoder(context['models'] / MODEL)
     digest = hashlib.sha256(json.dumps(
-        [model, WINDOW, OVERLAP, HEAD, [[s['id'], s['path'], s['body']] for s in sections]]).encode()).hexdigest()[:16]
+        [MODEL, WINDOW, OVERLAP, HEAD, [[s['id'], s['path'], s['body']] for s in sections]]).encode()).hexdigest()[:16]
     saved = context['cache'] / f'vectors-{digest}.pt'
     if not saved.exists():
         chunks, owner = [], []
@@ -63,13 +63,10 @@ def prepare(model, context):
 
 
 def run(request, inputs, params, context):
-    model = params['model']
-    if 'e5' not in model:
-        raise PipelineError('目前只支援 multilingual-e5 系列；其他模型的前綴和池化方式不同，要先加上。')
     memo, sections, depth = context.setdefault('memo', {}), context['sections'], params.get('depth', 30)
-    if model not in memo:
-        memo[model] = prepare(model, context)
-    encoder, vectors, owner = memo[model]
+    if MODEL not in memo:
+        memo[MODEL] = prepare(context)
+    encoder, vectors, owner = memo[MODEL]
     rankings = []
     for query in request['queries']:
         sims = encoder.encode([next(encoder.chunks('query: ', '', query))]) @ vectors.T

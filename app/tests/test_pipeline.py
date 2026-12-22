@@ -3,9 +3,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from core.pipeline import PipelineError, Runner, plan  # noqa: E402
-from core.ranking import rrf, trim  # noqa: E402
+APP = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(APP.parent))
+from app.core.pipeline import PipelineError, Runner, feature, plan  # noqa: E402
+from app.core.ranking import rrf, trim  # noqa: E402
 
 ADD = 'def run(request, inputs, params, context):\n    context["calls"].append(params["n"])\n    return sum(inputs) + params["n"] + request["x"]\n'
 
@@ -15,10 +16,10 @@ class PipelineTest(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
-        (self.root / 'nodes/math').mkdir(parents=True)
-        (self.root / 'nodes/math/add.py').write_text(ADD)
-        self.dag = {'nodes': {'a': {'use': 'math/add', 'n': 1}, 'b': {'use': 'math/add', 'n': 2},
-                              'c': {'use': 'math/add', 'n': 3, 'inputs': ['a', 'b']}}, 'output': 'c'}
+        (self.root / 'nodes/Math/Add/basic').mkdir(parents=True)
+        (self.root / 'nodes/Math/Add/basic/node.py').write_text(ADD)
+        self.dag = {'nodes': {'a': {'use': 'Math/Add/basic', 'n': 1}, 'b': {'use': 'Math/Add/basic', 'n': 2},
+                              'c': {'use': 'Math/Add/basic', 'n': 3, 'inputs': ['a', 'b']}}, 'output': 'c'}
 
     def run_dag(self, dag=None, output=None, cache=True, fingerprint='v1', x=0):
         context = {'calls': []}
@@ -39,8 +40,31 @@ class PipelineTest(unittest.TestCase):
         self.run_dag()
         self.assertEqual(self.run_dag(x=1)[1], [1, 2, 3])
         self.assertEqual(self.run_dag(fingerprint='v2')[1], [1, 2, 3])
-        (self.root / 'nodes/math/add.py').write_text(ADD.replace('sum(inputs)', '10 * sum(inputs)'))
+        (self.root / 'nodes/Math/Add/basic/node.py').write_text(ADD.replace('sum(inputs)', '10 * sum(inputs)'))
         self.assertEqual(self.run_dag(), (33, [1, 2, 3]))
+
+    def test_node_imports_its_neighbours_and_receives_its_weights(self):
+        folder = self.root / 'nodes/Math/Load/basic'
+        folder.mkdir(parents=True)
+        (folder / 'model.py').write_text('def read(path):\n    return int((path / "best.txt").read_text())\n')
+        (folder / 'node.py').write_text('from .model import read\n\n\ndef run(request, inputs, params, context):\n    return read(params["weights"])\n')
+        dag = {'nodes': {'a': {'use': 'Math/Load/basic', 'run': 'r1'}}, 'output': 'a'}
+        runner = Runner([self.root / 'nodes'], [str(self.root / 'weights/{use}/{run}')])
+        with self.assertRaisesRegex(PipelineError, '沒有 run'):
+            runner.run(dag, {}, {})
+        (self.root / 'weights/Math/Load/basic/r1').mkdir(parents=True)
+        (self.root / 'weights/Math/Load/basic/r1/best.txt').write_text('7')
+        self.assertEqual(runner.run(dag, {}, {}), 7)
+
+    def test_bad_dags_are_explained(self):
+        for nodes, output, reason in (
+                ({'a': {'use': 'x', 'inputs': ['b']}, 'b': {'use': 'x', 'inputs': ['a']}}, 'a', '循環'),
+                ({'a': {'use': 'x', 'inputs': ['nope']}}, 'a', '不存在'), ({'a': {}}, 'a', '沒有寫 use'),
+                ({'a': {'use': 'x'}}, 'z', '不是 DAG')):
+            with self.assertRaisesRegex(PipelineError, reason):
+                plan({'nodes': nodes, 'output': output})
+        with self.assertRaisesRegex(PipelineError, '找不到節點'):
+            self.run_dag({'nodes': {'a': {'use': 'nope/nope'}}, 'output': 'a'})
 
     def test_cached_result_does_not_import_the_node(self):
         self.run_dag(output='a')
@@ -48,14 +72,11 @@ class PipelineTest(unittest.TestCase):
         runner.run(self.dag, {'x': 0}, {'calls': []}, 'a', 'v1')
         self.assertEqual(runner.modules, {})
 
-    def test_bad_dags_are_explained(self):
-        for nodes, output, reason in (
-                ({'a': {'use': 'x', 'inputs': ['b']}, 'b': {'use': 'x', 'inputs': ['a']}}, 'a', '循環'),
-                ({'a': {'use': 'x', 'inputs': ['nope']}}, 'a', '不存在'), ({'a': {}}, 'a', '沒有寫 use'), ({'a': {'use': 'x'}}, 'z', '不是 DAG')):
-            with self.assertRaisesRegex(PipelineError, reason):
-                plan({'nodes': nodes, 'output': output})
-        with self.assertRaisesRegex(PipelineError, '找不到節點'):
-            self.run_dag({'nodes': {'a': {'use': 'nope/nope'}}, 'output': 'a'})
+    def test_app_pipelines_use_only_app_nodes(self):
+        for path in APP.glob('*/pipeline/pipeline.json'):
+            dag, nodes, weights = feature(path.parent.parent.name)
+            for name in plan(dag):
+                Runner(nodes, weights).find(dag['nodes'][name]['use'])
 
     def test_ranking_helpers(self):
         hits = lambda *ids: [{'id': i, 'score': 1} for i in ids]

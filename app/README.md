@@ -50,9 +50,8 @@ python3 cli.py status --in ../../some-repo
 | 位置 | 內容 |
 | --- | --- |
 | `cli.py` | 輸入和顯示 |
-| `pipelines/<功能>.json` | 這個功能使用的 DAG，每個功能只有一份 |
-| `nodes/<階段>/` | DAG 用到的節點 |
-| `core/` | 執行 DAG、切段、斷詞、設定、合併排名 |
+| `Search/pipeline/` | 搜尋功能使用的鏈路：`pipeline.json` 和 `nodes/` |
+| `core/` | 各功能共用：執行鏈路、切段、斷詞、設定、合併排名 |
 | `tests/` | 測試 |
 
 在 `app/` 執行 `python3 -m unittest discover -s tests`。不要把私人文件的內容寫進測試或範例。

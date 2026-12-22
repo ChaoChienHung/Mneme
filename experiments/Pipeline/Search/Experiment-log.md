@@ -6,7 +6,9 @@
 
 程式改寫成節點和 DAG，應用端也從 Node 改成 Python。這次只確認改寫沒有影響結果，沒有新方法。
 
-**結果**：關鍵字、e5-small、混合各用一種和兩種問法，六個 run 的 36 題排名都和改寫前完全相同，所以下面的分數仍然適用。名稱對應：`keyword-2q` 是現在的 `app`，`e5-small-2q` 是 `embedding`，`hybrid-2q` 是 `hybrid`；`-1q` 加上 `--queries 1`。
+**結果**：關鍵字、e5-small、混合各用一種和兩種問法，六個 run 的 36 題排名都和改寫前完全相同，所以下面的分數仍然適用。之後資料夾改成 Kuriyo 的排法時又核對一次，結果相同。
+
+名稱對應：`keyword` 是現在的 `app`，`e5-small` 是 `embedding`，`hybrid` 不變；`-2q` 是 run `main`，`-1q` 是 run `1q`。
 
 ## 2026-12-22：關鍵字、e5-small 與混合
 

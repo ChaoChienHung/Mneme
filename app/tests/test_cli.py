@@ -6,9 +6,9 @@ import unittest
 from pathlib import Path
 
 APP = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(APP))
-from core.markdown import parse_sections  # noqa: E402
-from core.text import tokenize  # noqa: E402
+sys.path.insert(0, str(APP.parent))
+from app.core.markdown import parse_sections  # noqa: E402
+from app.core.text import tokenize  # noqa: E402
 
 GARDEN = '---\ntitle: "庭園筆記"\n---\n\n前言。\n\n# 庭園\n\n## 澆水\n\n早上澆水最好。\n\n### 夏天\n\n傍晚再補一次。\n\n## Pruning\n\nCut dead branches in winter.\n'
 
