@@ -4,4 +4,4 @@
 
 | 變體 | 狀態 | 說明 |
 | --- | --- | --- |
-| `baseline/` | **使用中** | 程式在 [`app/Search/pipeline/nodes/`](../../../app/Search/pipeline/nodes/Retrieval/BM25/baseline/node.py)，這裡不留第二份 |
+| `baseline/` | **使用中** | 程式在 [`app/Search/nodes/`](../../../app/Search/nodes/Retrieval/BM25/baseline/node.py)，這裡不留第二份 |

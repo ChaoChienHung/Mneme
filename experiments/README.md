@@ -15,7 +15,7 @@
 
 README、Experiment-log 和 INSIGHT 放在家族層或功能層，才能在同一份檔案比較不同變體。變體之間不互相引用；有結果記進紀錄後就不再改，要改就複製成新的變體。
 
-關鍵字搜尋（`Retrieval/BM25/baseline`）已經採用，程式只在 `app/Search/pipeline/nodes/`。
+關鍵字搜尋（`Retrieval/BM25/baseline`）已經採用，程式只在 `app/Search/nodes/`。
 
 ## 鏈路與節點
 

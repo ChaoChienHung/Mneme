@@ -59,8 +59,8 @@ def plan(dag, output=None):
 
 def feature(name, path=None):
     """功能的鏈路，以及它的節點與權重位置；`path` 可換成候選鏈路。"""
-    places = [APP / name / 'pipeline', HERE]
-    return load(path or places[0] / 'pipeline.json'), [p / 'nodes' for p in places], [str(p / 'models/{use}/{run}') for p in places]
+    folder = APP / name
+    return load(path or folder / 'pipeline.json'), [folder / 'nodes', HERE / 'nodes'], [str(APP / 'models/{use}/{run}')]
 
 
 class Runner:

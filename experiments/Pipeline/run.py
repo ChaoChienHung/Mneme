@@ -11,7 +11,7 @@ from core import ROOT
 from core.data import load_context, load_set
 from core.runs import Run
 from core.scoring import score
-from app.core.pipeline import PipelineError, Runner, feature, plan
+from app.core.runner import PipelineError, Runner, feature, plan
 
 
 def open_candidate(name, candidate, cache=None):

@@ -15,7 +15,7 @@ app = sys.modules['app'] = types.ModuleType('app')
 app.__path__ = [str(ROOT)]
 from app.core.config import CONFIG_FILE, ConfigError, read_config, select_files  # noqa: E402
 from app.core.markdown import load_sections, parse_sections  # noqa: E402
-from app.core.pipeline import PipelineError, Runner, feature  # noqa: E402
+from app.core.runner import PipelineError, Runner, feature  # noqa: E402
 from app.core.text import query_terms  # noqa: E402
 
 SNIPPET = 140

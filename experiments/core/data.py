@@ -5,7 +5,7 @@ import json
 from core import ROOT
 from app.core.config import select_files
 from app.core.markdown import load_sections
-from app.core.pipeline import PipelineError
+from app.core.runner import PipelineError
 
 
 def load_set(name):

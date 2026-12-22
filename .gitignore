@@ -6,3 +6,5 @@ experiments/data/
 experiments/**/runs/
 experiments/cache/
 experiments/models/
+app/models/*/*/*/*/*
+!app/models/*/*/*/*/release.json

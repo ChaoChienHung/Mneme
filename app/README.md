@@ -50,7 +50,7 @@ python3 cli.py status --in ../../some-repo
 | 位置 | 內容 |
 | --- | --- |
 | `cli.py` | 輸入和顯示 |
-| `Search/pipeline/` | 搜尋功能使用的鏈路：`pipeline.json` 和 `nodes/` |
+| `Search/` | 搜尋功能：使用的鏈路 `pipeline.json`，和它的 `nodes/` |
 | `core/` | 各功能共用：執行鏈路、切段、斷詞、設定、合併排名 |
 | `tests/` | 測試 |
 
