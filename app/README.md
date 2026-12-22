@@ -1,13 +1,13 @@
 # Mneme app
 
-給 agent 用的指令列工具，也是一份 skill：[SKILL.md](SKILL.md) 教 agent 什麼時候用、怎麼用。需要 Node 22 以上，不用安裝套件。以下指令都在 `app/` 執行。
+給 agent 用的指令列工具，也是一份 skill：[SKILL.md](SKILL.md) 教 agent 什麼時候用、怎麼用。需要 Python 3.9 以上，不用安裝套件。以下指令都在 `app/` 執行。
 
 ## 使用
 
 ```sh
-node scripts/mneme.js search "怎麼部署" "how to deploy" --in ../../some-repo
-node scripts/mneme.js read "../../some-repo/docs/guide.md:42"
-node scripts/mneme.js status --in ../../some-repo
+python3 cli.py search "怎麼部署" "how to deploy" --in ../../some-repo
+python3 cli.py read "../../some-repo/docs/guide.md:42"
+python3 cli.py status --in ../../some-repo
 ```
 
 - `search`：列出段落的位置、標題和摘要。可以同時給多種問法，例如中文和英文，結果會合併。
@@ -47,4 +47,12 @@ node scripts/mneme.js status --in ../../some-repo
 
 ## 開發
 
-`scripts/` 放程式，`tests/` 放測試；執行 `npm test`。不加執行期套件。不要把私人文件的內容寫進測試或範例。
+| 位置 | 內容 |
+| --- | --- |
+| `cli.py` | 輸入和顯示 |
+| `pipelines/<功能>.json` | 這個功能使用的 DAG，每個功能只有一份 |
+| `nodes/<階段>/` | DAG 用到的節點 |
+| `core/` | 執行 DAG、切段、斷詞、設定、合併排名 |
+| `tests/` | 測試 |
+
+在 `app/` 執行 `python3 -m unittest discover -s tests`。不要把私人文件的內容寫進測試或範例。

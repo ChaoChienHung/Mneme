@@ -1,7 +1,8 @@
 node_modules/
 __pycache__/
 .DS_Store
-# 題目、段落與逐題結果都可能含私人文件內容；模型太大
+# 題目、逐題結果與快取都可能含私人文件內容；模型太大
 experiments/data/
 experiments/runs/
+experiments/cache/
 experiments/models/

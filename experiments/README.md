@@ -6,13 +6,29 @@
 
 | 位置 | 內容 |
 | --- | --- |
-| `core/` | 匯出段落、合併排名、評分 |
-| `keyword/` | 基準，直接呼叫 `app/` 的搜尋 |
-| `embedding/` | 語意搜尋，目前支援 multilingual-e5 系列 |
-| `hybrid/` | 用 RRF 合併其他方法的結果 |
-| `data/`、`runs/`、`models/` | 題組、逐題結果、模型；**不進 git** |
+| `pipelines/<功能>/` | 候選的 DAG，一個檔案就是一種組合 |
+| `nodes/<階段>/` | 還沒進 app 的節點；app 已有的節點直接用 app 的 |
+| `run.py`、`evaluate.py` | 跑一份 DAG、比較多個 run |
+| `data/`、`runs/`、`cache/`、`models/` | 題組、逐題結果、節點快取、模型；**不進 git** |
 
-新增方法就新增一個資料夾，輸出相同格式的 run：每題一份 `檔案:行號` 排名，存到 `runs/<題組>/<run>.json`。
+## DAG 與節點
+
+```json
+{
+  "nodes": {
+    "keyword": { "use": "retrieval/keyword" },
+    "embedding": { "use": "retrieval/embedding", "model": "multilingual-e5-small" },
+    "merge": { "use": "fusion/rrf", "inputs": ["keyword", "embedding"] }
+  },
+  "output": "merge"
+}
+```
+
+`use` 對應 `nodes/<階段>/<節點>.py`，`inputs` 是上游節點，其他欄位是該節點的設定。節點只要有 `run(request, inputs, params, context)`；目前的階段都回傳 `[{"id": "檔案:行號", "score": 數字}]`，由高到低。
+
+- **比較組合**：複製一份 DAG，一次只改一個節點。
+- **單獨評估一個節點**：加 `--output <節點>`，只跑到那裡。
+- **快取**：節點程式、設定、上游、問法、文件和 `app/core/` 的共用程式都沒變，就重用先前的結果。換了同名模型的權重時，要自己刪除 `cache/`。
 
 ## 題組
 
@@ -25,18 +41,17 @@
 
 ## 執行
 
-在 `experiments/` 執行。Python 需要 `torch` 和 `transformers`；評分只需要標準函式庫。
+在 `experiments/` 執行。`retrieval/embedding` 需要 `torch` 和 `transformers`；其他只需要標準函式庫。DAG 名稱寫 `app` 代表應用目前使用的那一份，也就是基準。
 
 ```sh
-node core/sections.mjs nexus-dev
-node keyword/run.mjs nexus-dev keyword-2q
-python -m embedding.run nexus-dev e5-small-2q --model multilingual-e5-small
-python -m hybrid.run nexus-dev hybrid-2q keyword-2q e5-small-2q
-python -m core.evaluate nexus-dev keyword-2q e5-small-2q hybrid-2q
-python -m unittest
+python run.py nexus-dev app
+python run.py nexus-dev hybrid
+python run.py nexus-dev hybrid --output embedding
+python evaluate.py nexus-dev app hybrid hybrid-embedding
+python -m unittest discover -s tests
 ```
 
-文件改過後，要重新匯出段落並重跑所有要比較的 run。模型放在 `models/<名稱>/`，從 [intfloat/multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small) 下載，約 0.5 GB。
+加 `--queries 1` 只用第一種問法。模型放在 `models/<名稱>/`，從 [intfloat/multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small) 下載，約 0.5 GB。
 
 ## 評分
 

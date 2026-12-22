@@ -1,0 +1,6 @@
+{
+  "nodes": {
+    "keyword": { "use": "retrieval/keyword" }
+  },
+  "output": "keyword"
+}

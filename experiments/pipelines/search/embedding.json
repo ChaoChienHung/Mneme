@@ -1,0 +1,6 @@
+{
+  "nodes": {
+    "embedding": { "use": "retrieval/embedding", "model": "multilingual-e5-small" }
+  },
+  "output": "embedding"
+}

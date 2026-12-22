@@ -1,0 +1,8 @@
+{
+  "nodes": {
+    "keyword": { "use": "retrieval/keyword" },
+    "embedding": { "use": "retrieval/embedding", "model": "multilingual-e5-small" },
+    "merge": { "use": "fusion/rrf", "inputs": ["keyword", "embedding"] }
+  },
+  "output": "merge"
+}

@@ -14,14 +14,14 @@ description: Search a repo's or vault's Markdown docs by section and read only t
 1. **搜尋**：同一個問題用中文和英文各寫一次，一起傳。它只比對字詞，不懂同義詞，所以第二種問法很重要。
 
    ```sh
-   node <skill>/scripts/mneme.js search "怎麼避免模型忘記舊任務" "keep a model from forgetting old tasks" --in <資料夾>
+   python3 <skill>/cli.py search "怎麼避免模型忘記舊任務" "keep a model from forgetting old tasks" --in <資料夾>
    ```
 
 2. **挑選**：結果只有位置、標題和摘要。依標題挑出相關的段落，不要全部讀。
 3. **讀取**：把位置原樣交給 `read`，可以一次給多個。路徑有空格時要加引號。
 
    ```sh
-   node <skill>/scripts/mneme.js read "docs/guide.md:42"
+   python3 <skill>/cli.py read "docs/guide.md:42"
    ```
 
    `[下層段落]` 會列出更細的段落，需要時再讀。

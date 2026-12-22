@@ -1,9 +1,14 @@
-"""比較多個 run，第一個當基準。用法：python -m core.evaluate <題組> <基準 run> [其他 run ...]"""
+"""比較多個 run，第一個當基準。用法：python evaluate.py <題組> <基準 run> [其他 run ...]"""
 import json
 import sys
 from math import comb
+from pathlib import Path
 
-from core.ranking import file_of, load_set, run_path
+ROOT = Path(__file__).resolve().parent
+
+
+def file_of(item_id):
+    return item_id.rsplit(':', 1)[0]
 
 
 def answer_rank(ranking, answers):
@@ -32,13 +37,16 @@ def main():
     if len(sys.argv) < 3:
         sys.exit(__doc__)
     name, *names = sys.argv[1:]
-    questions, _ = load_set(name)
+    questions = json.loads((ROOT / 'data' / name / 'questions.json').read_text(encoding='utf-8'))
     kinds = list(dict.fromkeys(q['kind'] for q in questions))
     print('| run | 第 1 名 | 前 5 名 | MRR | ' + ' | '.join(f'{k} 前 5' for k in kinds) + ' | 和基準比（多中／少中，p） |')
     print('| --- ' * (5 + len(kinds)) + '|')
-    base = None
+    base = corpus = None
     for run in names:
-        rankings = json.loads(run_path(name, run).read_text())['rankings']
+        saved = json.loads((ROOT / 'runs' / name / f'{run}.json').read_text(encoding='utf-8'))
+        rankings, corpus = saved['rankings'], corpus or saved.get('corpus')
+        if saved.get('corpus') != corpus:
+            sys.exit(f'{run} 搜尋的文件版本和基準不同，請重跑。')
         if rankings.keys() != {q['id'] for q in questions}:
             sys.exit(f'{run} 的題目和題組不一致，請重跑。')
         ranks = [answer_rank(rankings[q['id']], q['answers']) for q in questions]
