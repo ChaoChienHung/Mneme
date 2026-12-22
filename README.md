@@ -1,52 +1,12 @@
 # Mneme
 
-讓 agent 在大量 Markdown 裡找到需要的段落，只讀那幾段，不用整批翻文件。
+研究並提供一件事：讓 agent 在大量 Markdown 裡找到需要的段落，只讀那幾段，省下 token 和時間。
 
-Mneme（希臘文「記憶」）是一個指令列工具，也是一份 agent skill：[SKILL.md](SKILL.md) 教 agent 什麼時候用、怎麼用。需要 Node 22 以上，不用安裝套件。
+名字是希臘文的「記憶」。
 
-## 使用
+| 位置 | 內容 |
+| --- | --- |
+| [app/](app/README.md) | 可以直接使用的 skill 和指令列工具；只用 Node，不用安裝套件 |
+| [experiments/](experiments/README.md) | 比較不同搜尋方法；結論在 [INSIGHT.md](experiments/INSIGHT.md)，紀錄在 [Experiment-log.md](experiments/Experiment-log.md) |
 
-```sh
-node scripts/mneme.js search "怎麼部署" "how to deploy" --in ../some-repo
-node scripts/mneme.js read "../some-repo/docs/guide.md:42"
-node scripts/mneme.js status --in ../some-repo
-```
-
-- `search`：列出段落的位置、標題和摘要。可以同時給多種問法，例如中文和英文，結果會合併。
-- `read`：讀出指定的段落，並列出它的下層段落。
-- `status`：列出哪些文件會被搜尋。
-
-## 選擇要搜尋的資料夾
-
-在被搜尋的專案根目錄放一份 `mneme.json`：
-
-```json
-{
-  "keywords": ["wiki", "docs", "README.md"],
-  "embeddings": ["wiki"],
-  "exclude": ["docs/archive"]
-}
-```
-
-| 設定 | 作用 | 沒寫時 |
-| --- | --- | --- |
-| `keywords` | 關鍵字搜尋納入的資料夾或檔案 | 全部納入 |
-| `embeddings` | 語意搜尋納入的資料夾或檔案；**尚未實作，目前只有 `status` 會顯示** | 都不做 |
-| `exclude` | 兩種搜尋都排除 | 不排除 |
-
-設定只在 `--in` 指向該專案根目錄時生效；直接指定子資料夾，就搜尋整個子資料夾。隱藏資料夾和 `node_modules` 之類的目錄一律略過。
-
-## 運作方式
-
-- 依標題把文件切成段落，用 BM25 排名；中文切成相鄰兩字，標題權重較高。
-- 多種問法各自排名，再依名次合併（RRF）。
-- 每次都直接讀檔，不建索引，所以不會搜到舊內容，也不會留下文件副本。
-- 只在本機執行，不連網。
-
-## 限制
-
-只比對字詞，不懂同義詞，也不會轉換繁簡體。所以 skill 要求 agent 用中英文各問一次。
-
-## 開發
-
-`scripts/` 放程式，`tests/` 放測試；執行 `npm test`。不加執行期套件。不要把私人文件的內容寫進測試或範例。
+目前 app 使用關鍵字搜尋，並要求 agent 用中英文各問一次。小型 embedding 模型在目前的題目上沒有帶來明顯提升，所以還沒放進 app。
