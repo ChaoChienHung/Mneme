@@ -1,6 +1,6 @@
 {
   "nodes": {
-    "keyword": { "use": "Retrieval/BM25/baseline" }
+    "keyword": { "use": "Retrieval" }
   },
   "output": "keyword"
 }

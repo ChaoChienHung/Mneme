@@ -1,9 +1,9 @@
 """讀 DAG 設定、照順序執行節點、需要時重用先前結果。只用標準函式庫，也不知道節點在做什麼。
 
 DAG 是一份 JSON：
-  {"nodes": {"名稱": {"use": "階段/家族/變體", "inputs": ["上游名稱"], ...其他設定}}, "output": "名稱"}
+  {"nodes": {"名稱": {"use": "節點資料夾", "inputs": ["上游名稱"], ...其他設定}}, "output": "名稱"}
 
-節點是 <階段>/<家族>/<變體>/node.py，要有：
+節點是放 node.py 的資料夾：app 裡是 <名稱>/，實驗裡是 <階段>/<家族>/<變體>/。要有：
   def run(request, inputs, params, context) -> 可以轉成 JSON 的結果
 可以用 `from .model import ...` 引用同資料夾的檔案。設定裡有 "run" 時，params["weights"] 是那個 run 的權重資料夾。
 """
@@ -60,7 +60,7 @@ def plan(dag, output=None):
 def feature(name, path=None):
     """功能的鏈路，以及它的節點與權重位置；`path` 可換成候選鏈路。"""
     folder = APP / name
-    return load(path or folder / 'pipeline.json'), [folder / 'nodes', HERE / 'nodes'], [str(APP / 'models/{use}/{run}')]
+    return load(path or folder / 'pipeline.json'), [folder / 'nodes', HERE / 'nodes'], [str(APP / 'models/{run}')]
 
 
 class Runner:
