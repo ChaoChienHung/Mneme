@@ -1,4 +1,4 @@
-"""各階段共用。引用它之後，就能用 `app` 引用應用端。"""
+"""各模組共用。引用它之後，就能用 `app` 引用應用端。"""
 import sys
 from pathlib import Path
 

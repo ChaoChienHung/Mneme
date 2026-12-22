@@ -3,7 +3,7 @@
 DAG 是一份 JSON：
   {"nodes": {"名稱": {"use": "節點資料夾", "inputs": ["上游名稱"], ...其他設定}}, "output": "名稱"}
 
-節點是放 node.py 的資料夾：app 裡是 <名稱>/，實驗裡是 <階段>/<家族>/<變體>/。要有：
+節點是放 node.py 的資料夾：app 裡是 <名稱>/，實驗裡是 <模組>/<家族>/<變體>/。要有：
   def run(request, inputs, params, context) -> 可以轉成 JSON 的結果
 可以用 `from .model import ...` 引用同資料夾的檔案。設定裡有 "run" 時，params["weights"] 是那個 run 的權重資料夾。
 """
